@@ -1,25 +1,30 @@
-Express serve with multer for file upload handling and cors
+# Express server
 
-- Display 
-Get from /uploadedImages/<imageName>
+This folder contains the Express API and local image upload storage.
 
-- Upload images and store them using an API
-POST to /api/imageStore 
+## Run
 
-- Search for images by name using an input box and the API
-GET from /api/imageStore?img=input
+From this folder:
 
-- List all uploaded images
-GET from /api/imageStore
+```powershell
+npm install
+npm start
+```
 
-- Delete single image
-DELETE /api/imageStore/:id Reponse Empty needs :id to be dynamic
-Ref https://expressjs.com/en/5x/guide/routing/
+The server runs at `http://localhost:3000`.
 
-Success and Error handling
-https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/201
+## Endpoints
 
-Server -
-    src (Code lives here)
-    data (local store (use DB in actual prod code))
-    uploads (files) gitkeep in empty dirs to maintain structure
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/api/images` | List or search images |
+| `POST` | `/api/images` | Upload one image |
+| `DELETE` | `/api/images/:filename` | Delete one image |
+| `GET` | `/uploads/:filename` | Open an uploaded image |
+
+For details, see:
+
+- [Project overview](../README.md)
+- [Backend guide](../docs/backend.md)
+- [API guide](../docs/api.md)
+- [Architecture](../docs/architecture.md)
