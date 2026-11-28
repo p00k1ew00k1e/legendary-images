@@ -1,26 +1,30 @@
-import { TextField } from "@mui/material";
-import { useEffect, useState } from "react";
+import { SearchRounded } from '@mui/icons-material';
+import { useEffect, useState } from 'react';
 
-function ImageSearch (props:{searchCallback: (search:string) => void}) {
-    const [searchInput, setSearchInput] = useState('');
+function ImageSearch({
+  searchCallback
+}: {
+  searchCallback: (search: string) => void;
+}) {
+  const [searchInput, setSearchInput] = useState('');
 
-    useEffect(() => {
-        props.searchCallback(searchInput);
-    }, [searchInput, props.searchCallback])
-    
-    return (
-    <TextField 
+  useEffect(() => {
+    searchCallback(searchInput);
+  }, [searchInput, searchCallback]);
+
+  return (
+    <label className="search-field">
+      <SearchRounded className="search-icon" aria-hidden="true" />
+      <input
+        id="search-filename"
+        type="search"
         placeholder="Search images..."
-        size="small"
         value={searchInput}
-        onChange={(e) => setSearchInput(e.target.value)}
-        slotProps={{
-          htmlInput:{
-            'aria-label':"Search by filename with partial matches"}}
-          }
-        id="search-filename" 
+        onChange={(event) => setSearchInput(event.target.value)}
+        aria-label="Search by filename with partial matches"
       />
-    );
+    </label>
+  );
 }
 
 export default ImageSearch;

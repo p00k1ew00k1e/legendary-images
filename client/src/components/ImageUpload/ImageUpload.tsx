@@ -1,42 +1,64 @@
-import { Button } from "@mui/material";
-import { useEffect, useRef, useState } from "react";
-import { upLoadImage } from "../../API/apiActions";
+import { AddPhotoAlternateRounded } from '@mui/icons-material';
+import { useEffect, useRef, useState } from 'react';
+import { upLoadImage } from '../../API/apiActions';
 
-function ImageUpload(props:{imageCallback: (imgsUpdated:number) => void}) {
-    const [currentFile, setCurrentFile] = useState<File | null>(null);
-    const [reload, setReload] = useState(0);
+function ImageUpload({
+  imageCallback
+}: {
+  imageCallback: (imgsUpdated: number) => void;
+}) {
+  const [reload, setReload] = useState(0);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
+  const fileUploadRef = useRef<HTMLInputElement>(null);
 
-    const fileUploadRef = useRef<HTMLInputElement>(null);
-    const handleUpload = () => {
-    fileUploadRef.current?.click();
-    setCurrentFile(fileUploadRef.current?.files?.[0] || null);
-    }
-    async function fileSelectionChanged(event: React.ChangeEvent<HTMLInputElement>) {
+  async function fileSelectionChanged(
+    event: React.ChangeEvent<HTMLInputElement>
+  ) {
     const file = event.target.files?.[0];
-    if (file) {
-        try {
-        await upLoadImage(file);
-        setReload((prev) => prev + 1);
-        } catch (error) {
-        console.log(error);
-        }
-    }
-    }
-    useEffect(() => {
-        props.imageCallback(reload);
-    }, [reload, props.imageCallback])
+    if (!file) return;
 
-    return (
-        <>
-        <input 
-            hidden 
-            ref={fileUploadRef} 
-            type="file" 
-            onChange={fileSelectionChanged}
-        /> 
-        <Button type="button" variant="outlined" onClick={handleUpload}>Upload</Button>
-        </>
-    ); 
+    setUploading(true);
+    setUploadError('');
+
+    try {
+      await upLoadImage(file);
+      setReload((previous) => previous + 1);
+    } catch {
+      setUploadError('Upload failed. Please choose a file and try again.');
+    } finally {
+      setUploading(false);
+      event.target.value = '';
+    }
+  }
+
+  useEffect(() => {
+    imageCallback(reload);
+  }, [reload, imageCallback]);
+
+  return (
+    <div className="upload-control">
+      <input
+        hidden
+        ref={fileUploadRef}
+        type="file"
+        accept=".jpeg,.png,.gif"
+        onChange={fileSelectionChanged}
+      />
+      <button
+        className="upload-button"
+        type="button"
+        onClick={() => fileUploadRef.current?.click()}
+        disabled={uploading}
+      >
+        <AddPhotoAlternateRounded aria-hidden="true" />
+        {uploading ? 'Uploading...' : 'Add images'}
+      </button>
+      {uploadError && (
+        <span className="upload-error" role="alert">{uploadError}</span>
+      )}
+    </div>
+  );
 }
 
 export default ImageUpload;
