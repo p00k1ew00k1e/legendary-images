@@ -1,34 +1,30 @@
-React + TS
+# React client
 
-● Upload images and store them using an API
-● Search for images by name using an input box and the API
-● List all uploaded images
-● Delete single image
+This folder contains the React and TypeScript frontend.
 
-<!-- Create type for image 
-ImageDetails {
-  id: string,
-  name: string,
-  size: number,
-  ext: string,
-  path: string,
-  uploadDetails: {
-    userId: string,
-    uploadedAt: string (could use datetime)
-  }
-} --> We only need the filename based on the reqs so abandon the metadata stuff for now
-write out fetches for search, upload and delete so this functiuonality stays out of the components
+## Run
 
-● Style the page to your liking
-Use semantic elements 
-create page, searchinput, gridview with delete option (not specified on image)
-Might have to change display strategy for large number of files/ paginated view or table with expandable row
+From this folder:
 
+```powershell
+npm install
+npm start
+```
 
-  Will use
-    https://mui.com/material-ui/react-text-field/
-    https://mui.com/material-ui/react-image-list/
+The client runs at `http://localhost:5173`.
 
-  Nice to have 
-    https://mui.com/material-ui/react-progress/
-    https://mui.com/material-ui/react-pagination/
+## Build and lint
+
+```powershell
+npm run build
+npm run lint
+```
+
+The Vite configuration forwards `/api` and `/uploads` requests to the Express server at `http://localhost:3000`.
+
+For a complete explanation of components, state, API calls, and the development workflow, see:
+
+- [Project overview](../README.md)
+- [Architecture](../docs/architecture.md)
+- [Frontend guide](../docs/frontend.md)
+- [API guide](../docs/api.md)
