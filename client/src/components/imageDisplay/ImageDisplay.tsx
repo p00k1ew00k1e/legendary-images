@@ -1,56 +1,78 @@
-import { Delete } from "@mui/icons-material";
-import { ImageList, ImageListItem, ImageListItemBar, IconButton } from "@mui/material";
-import { deleteSingleImage } from "../../API/apiActions";
-import type { ImageDetails } from "../../types/ImageDetails";
-import { useEffect, useState } from "react";
+import { DeleteOutlineRounded, ImageOutlined } from '@mui/icons-material';
+import { useEffect, useState } from 'react';
+import { deleteSingleImage } from '../../API/apiActions';
+import type { ImageDetails } from '../../types/ImageDetails';
 
-function ImageDisplay(props: {images: ImageDetails[], imageCallback: (imgsUpdated:number) => void}) {
+function ImageDisplay({
+  images,
+  imageCallback,
+  search
+}: {
+  images: ImageDetails[];
+  imageCallback: (imgsUpdated: number) => void;
+  search: string;
+}) {
   const [reload, setReload] = useState(0);
-  
+  const [deleteError, setDeleteError] = useState('');
+
   async function handleDelete(filename: string) {
+    setDeleteError('');
+
     try {
       await deleteSingleImage(filename);
-      setReload((prev) => prev + 1);
-    } catch(error) {
-      console.log(error)
+      setReload((previous) => previous + 1);
+    } catch {
+      setDeleteError(`Could not remove ${filename}. Please try again.`);
     }
   }
 
   useEffect(() => {
-    props.imageCallback(reload);
-  }, [reload, props.imageCallback])
-      
+    imageCallback(reload);
+  }, [reload, imageCallback]);
+
+  if (images.length === 0) {
+    return (
+      <div className="empty-state">
+        <span className="empty-state-icon" aria-hidden="true">
+          <ImageOutlined />
+        </span>
+        <h3>{search ? 'No matching images' : 'Your library is ready'}</h3>
+        <p>
+          {search
+            ? 'Try another filename or clear your search.'
+            : 'Add an image to start building your collection.'}
+        </p>
+      </div>
+    );
+  }
+
   return (
-      <>
-      <ImageList gap={16} sx={{overflow: 'visible, m:0'}} cols={2} rowHeight={140}>
-          {props.images.map((image) => (
-        <ImageListItem key={image.filename}>
-            <img 
-            src={image.url}
-            alt={image.filename}  
-            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}      
-            />
-            <ImageListItemBar
-            title={image.filename}
-            actionIcon={
-            <IconButton 
-              aria-label={`delete file ${image.filename}`}
-              onClick={() => handleDelete(image.filename)}
-              sx={{
-                position: "absolute",
-                top: 8,
-                right: 8,
-                color: "common.white",
-              }}>
-            <Delete />
-            </IconButton>
-            }
-            />
-        </ImageListItem>
-          )
-      )}  
-      </ImageList>
-      </>
-  )
+    <>
+      {deleteError && <p className="delete-error" role="alert">{deleteError}</p>}
+      <ul className="image-grid">
+        {images.map((image) => (
+          <li className="image-card" key={image.filename}>
+            <div className="image-frame">
+              <img src={image.url} alt={image.filename} loading="lazy" />
+            </div>
+            <div className="image-card-footer">
+              <span className="image-filename" title={image.filename}>
+                {image.filename}
+              </span>
+              <button
+                className="delete-button"
+                type="button"
+                aria-label={`Delete ${image.filename}`}
+                onClick={() => handleDelete(image.filename)}
+              >
+                <DeleteOutlineRounded aria-hidden="true" />
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
 }
+
 export default ImageDisplay;

@@ -1,46 +1,68 @@
 import { useEffect, useState } from 'react';
-import { fetchImageList} from './API/apiActions';
+import { fetchImageList } from './API/apiActions';
 import type { ImageDetails } from './types/ImageDetails';
-import ImageDisplay from './components/imageDisplay/ImageDisplay';
-import ImageUpload from './components/ImageUpload/ImageUpload';
-import { Box, Container, Paper, Typography } from '@mui/material';
-import ImageSearch from './components/ImageSearch/ImageSearch';
+import AppHeader from './components/AppHeader/AppHeader';
+import ImageLibrary from './components/ImageLibrary/ImageLibrary';
+import LibraryHeading from './components/LibraryHeading/LibraryHeading';
 
 function App() {
-  
   const [images, setImages] = useState<ImageDetails[]>([]);
   const [search, setSearch] = useState('');
-  const [imgsUpdate, setImgsUpdate] = useState(0)
+  const [imgsUpdate, setImgsUpdate] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
+    let isActive = true;
+
     async function loadImages() {
+      setLoading(true);
+      setLoadError('');
+
       try {
         const imageList = await fetchImageList(search);
-        setImages(imageList);
+        if (isActive) {
+          setImages(imageList);
+        }
       } catch {
-        console.log("Error reading files")
+        if (isActive) {
+          setLoadError('We could not load your images. Please try again.');
+        }
+      } finally {
+        if (isActive) {
+          setLoading(false);
+        }
       }
     }
+
     loadImages();
+
+    return () => {
+      isActive = false;
+    };
   }, [search, imgsUpdate]);
-    
+
   return (
-    <>
-      <Container maxWidth="md" sx={{py: 4}}>
-        <Paper variant="outlined" sx={{p: { xs:2, sm:3}}}>
-          <Box sx={{display: 'flex', gap:2, mb: 3}}>
-            <ImageSearch searchCallback={setSearch}/>
-            <ImageUpload imageCallback={setImgsUpdate}/>
-          </Box>
+    <div className="app-shell">
+      <AppHeader />
 
-          <Typography component="span" color="text.secondary" sx={{fontWeight:600}} variant="body1">{images.length} images </Typography>
-          
-          <ImageDisplay imageCallback={setImgsUpdate} images={images}/>
-
-        </Paper>
-      </Container>
-    </>
-  )   
+      <main className="page-content">
+        <LibraryHeading imageCount={images.length} />
+        <ImageLibrary
+          images={images}
+          search={search}
+          searchCallback={setSearch}
+          imageCallback={setImgsUpdate}
+          loading={loading}
+          loadError={loadError}
+          retryCallback={() => setImgsUpdate((previous) => previous + 1)}
+        />
+        <footer className="page-footer">
+          Images stay in your library until you choose to remove them.
+        </footer>
+      </main>
+    </div>
+  );
 }
 
-export default App
+export default App;
